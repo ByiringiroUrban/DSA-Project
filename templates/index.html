@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Lab — Moisture AST &amp; Expression Stack</title>
+<meta name="description" content="Binary expression tree compiler and infix/postfix/prefix converter, driven by a C engine.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="mark">
+        <span class="mark__top">DSA</span>
+        <span class="mark__bottom">LAB&nbsp;NOTE</span>
+      </div>
+      <div class="masthead__title">
+        <p class="kicker">Final project · C programming</p>
+        <h1>Data Structures<br><span>&amp;</span> Algorithms</h1>
+      </div>
+      <dl class="masthead__meta">
+        <div><dt>Bridge</dt><dd>Flask</dd></div>
+        <div><dt>Engine</dt><dd>GCC / C</dd></div>
+        <div><dt>Outputs</dt><dd>AST · TAC · VM</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <nav class="index" aria-label="Modules">
+    <button class="tab active" data-tab="moisture">
+      <span class="tab__num">01</span>
+      <span class="tab__name">Moisture Rule Compiler</span>
+      <span class="tab__tag">Binary tree AST</span>
+    </button>
+    <button class="tab" data-tab="converter">
+      <span class="tab__num">02</span>
+      <span class="tab__name">Expression Converter</span>
+      <span class="tab__tag">Infix → postfix / prefix</span>
+    </button>
+  </nav>
+
+  <main>
+
+    <section id="moisture" class="panel active">
+      <div class="intro">
+        <div class="intro__text">
+          <p class="eyebrow">Task 01 — Binary expression tree</p>
+          <h2>Moisture Rule Compiler <span class="h2__sub">(Binary Tree AST)</span></h2>
+          <p class="lede">One rule, parsed into a binary expression tree: traversals from the C engine, a tree dump, and stack-VM code for the same walk.</p>
+        </div>
+        <span class="chip">C engine</span>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <h3>Rule input</h3>
+          <span class="card__no">§ 1.1</span>
+        </div>
+
+        <div class="roster">
+          <div class="row">
+            <label class="row__label" for="rule">Moisture rule</label>
+            <div class="row__field">
+              <input id="rule" class="expr" spellcheck="false" autocomplete="off" value="moisture &lt; 40 &amp;&amp; dry_soil == 1">
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="row__label" for="values">Values <span class="optional">opt</span></label>
+            <div class="row__field">
+              <input id="values" class="expr" spellcheck="false" autocomplete="off" value="moisture=32, dry_soil=1, soil_wet=0">
+            </div>
+          </div>
+
+          <div class="row row--actions">
+            <span class="row__label">Actions</span>
+            <div class="row__field row__field--actions">
+              <button class="primary" id="compile">Compile AST</button>
+              <button class="secondary" id="evaluate1">Evaluate</button>
+              <button class="ghost" id="clear1">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="hint">Names: <code class="inline">moisture</code> <code class="inline">dry_soil</code> <code class="inline">soil_wet</code> · Operators: <code class="inline">&lt;</code> <code class="inline">&gt;</code> <code class="inline">==</code> <code class="inline">&amp;&amp;</code> <code class="inline">||</code> <code class="inline">!</code> · Values format: <code class="inline">moisture=32, dry_soil=1</code></p>
+        <div id="moistureError" class="error hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <h3>Compiled output</h3>
+          <span class="card__no">§ 1.2</span>
+        </div>
+
+        <div class="roster">
+          <div class="row">
+            <span class="row__label">Pre-order</span>
+            <div class="row__field"><output id="pre" class="out">—</output></div>
+          </div>
+          <div class="row">
+            <span class="row__label">In-order</span>
+            <div class="row__field"><output id="in" class="out">—</output></div>
+          </div>
+          <div class="row">
+            <span class="row__label">Post-order</span>
+            <div class="row__field"><output id="post" class="out">—</output></div>
+          </div>
+          <div class="row">
+            <span class="row__label">Result</span>
+            <div class="row__field">
+              <output id="decision" class="out out--result">—</output>
+              <span id="decisionText" class="out__note"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card card--panel">
+          <div class="card__head">
+            <h3>Moisture AST binary tree</h3>
+            <span class="card__no">§ 1.3</span>
+          </div>
+          <pre id="tree" class="tree-text">Run “Compile AST” to dump the tree.</pre>
+          <div class="card__foot">
+            <span>Nodes <b id="nodes">—</b></span>
+            <span>Height <b id="height">—</b></span>
+          </div>
+        </div>
+
+        <div class="card card--panel">
+          <div class="card__head">
+            <h3>TAC_stack VM output</h3>
+            <span class="card__no">§ 1.4</span>
+          </div>
+          <pre id="tac" class="code-dark">Run “Compile AST” to generate TAC and VM code.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="converter" class="panel">
+      <div class="intro">
+        <div class="intro__text">
+          <p class="eyebrow">Task 02 — Stack ADT</p>
+          <h2>Infix to Postfix / Prefix Converter</h2>
+          <p class="lede">An array-based stack rewrites the expression, token by token. Every push, pop and output shift is recorded below.</p>
+        </div>
+        <span class="chip">C engine</span>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <h3>Expression input</h3>
+          <span class="card__no">§ 2.1</span>
+        </div>
+
+        <div class="roster">
+          <div class="row">
+            <label class="row__label" for="infix">Infix expression</label>
+            <div class="row__field">
+              <input id="infix" class="expr" spellcheck="false" autocomplete="off" value="(A + B) * C - D / E">
+            </div>
+          </div>
+
+          <div class="row row--actions">
+            <span class="row__label">Actions</span>
+            <div class="row__field row__field--actions">
+              <button class="primary" id="convert">Convert</button>
+              <button class="secondary" id="evaluate2">Evaluate</button>
+              <button class="ghost" id="clear2">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="hint">Numeric input evaluates, e.g. <code class="inline">8 4 2 * + 6 -</code> as postfix equivalent · Operators: <code class="inline">+</code> <code class="inline">-</code> <code class="inline">*</code> <code class="inline">/</code> <code class="inline">%</code> and parentheses.</p>
+        <div id="converterError" class="error hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <h3>Converted output</h3>
+          <span class="card__no">§ 2.2</span>
+        </div>
+
+        <div class="roster">
+          <div class="row">
+            <span class="row__label">Postfix</span>
+            <div class="row__field"><output id="postfix" class="out">—</output></div>
+          </div>
+          <div class="row">
+            <span class="row__label">Prefix</span>
+            <div class="row__field"><output id="prefix" class="out">—</output></div>
+          </div>
+          <div class="row">
+            <span class="row__label">Result</span>
+            <div class="row__field">
+              <output id="evalResult" class="out out--result">—</output>
+              <span id="evalText" class="out__note"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <h3>Stack steps (infix to postfix)</h3>
+          <span class="card__no">§ 2.3</span>
+        </div>
+        <div class="steps" id="trace">
+          <p class="steps__empty">Run “Convert” to record the stack at every token.</p>
+        </div>
+      </div>
+
+      <div class="card hidden" id="evalPanel">
+        <div class="card__head">
+          <h3>Stack steps (postfix evaluation)</h3>
+          <span class="card__no">§ 2.4</span>
+        </div>
+        <div class="steps steps--eval" id="evalTrace"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="colophon">
+    <span>Data Structures &amp; Algorithms</span>
+    <span>Educational demonstration</span>
+    <span>Runs locally — 127.0.0.1:5000</span>
+  </footer>
+
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
